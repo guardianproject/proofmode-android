@@ -45,3 +45,6 @@ Primary key fingerprint: 094F 9BAE 1895 8C23 8F55  F793 560C C828 C726 365F
 (Cela peut prendre un certain temps avant que l'horodatage de notarisation ne soit entièrement inscrit sur la blockchain Bitcoin)
 
 6) Si un fichier .GTS est présent, il s'agit d'une signature JSON Web Token provenant de Google SafetyNet. Vous pouvez décoder sa valeur ici : https://jwt.io/
+
+7) Si des métadonnées C2PA ont été capturées, vous pouvez utiliser l'outil en ligne de commande c2patool pour vérifier si le statut est VALID ou TRUSTED.
+Pour en savoir plus : https://opensource.contentauthenticity.org/docs/c2patool/
