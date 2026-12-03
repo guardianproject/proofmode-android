@@ -68,7 +68,7 @@ import org.witness.proofmode.util.MediaImport
 import com.octetproof.sdk.api.Octet
 import com.octetproof.sdk.api.OctetConfig
 import com.octetproof.sdk.api.OctetSdk
-import org.witness.proofmode.org.witness.proofmode.octet.OctetNotarizationProvider
+import org.witness.proofmode.octet.OctetNotarizationProvider
 
 class MainActivity : AppCompatActivity(),
     ActivitiesViewDelegate {

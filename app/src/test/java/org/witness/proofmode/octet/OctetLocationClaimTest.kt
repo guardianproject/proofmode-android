@@ -3,8 +3,8 @@ package org.witness.proofmode.octet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.witness.proofmode.org.witness.proofmode.octet.OctetNotarizationProvider.Companion.parseLocationClaim
-import org.witness.proofmode.org.witness.proofmode.octet.OctetNotarizationProvider.LocationClaim
+import org.witness.proofmode.octet.OctetNotarizationProvider.Companion.parseLocationClaim
+import org.witness.proofmode.octet.OctetNotarizationProvider.LocationClaim
 
 class OctetLocationClaimTest {
 

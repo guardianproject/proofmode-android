@@ -1,4 +1,4 @@
-package org.witness.proofmode.org.witness.proofmode.octet
+package org.witness.proofmode.octet
 
 import android.content.Context
 import androidx.preference.PreferenceManager

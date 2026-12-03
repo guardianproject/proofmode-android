@@ -56,7 +56,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 import kotlin.system.exitProcess
 import info.guardianproject.durindoor.Native
-import org.witness.proofmode.org.witness.proofmode.octet.OctetNotarizationProvider
+import org.witness.proofmode.octet.OctetNotarizationProvider
 
 private var mPgpUtils: PgpUtils? = null
 private lateinit var mPrefs: SharedPreferences
@@ -673,7 +673,7 @@ class ProofModeApp : Application(), Configuration.Provider {
         }
 
         try {
-            if (org.witness.proofmode.org.witness.proofmode.octet.OctetSupport.isConfigured) {
+            if (org.witness.proofmode.octet.OctetSupport.isConfigured) {
 
                 //no license key required, all handled through app attestation
                 val config = OctetConfig(licenseKey = "")

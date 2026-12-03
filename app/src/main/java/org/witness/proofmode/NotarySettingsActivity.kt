@@ -73,7 +73,7 @@ class NotarySettingsActivity : AppCompatActivity() {
             }
 
             // Octet only registers when configured in secrets.properties; hide the toggle otherwise.
-            if (!org.witness.proofmode.org.witness.proofmode.octet.OctetSupport.isConfigured) {
+            if (!org.witness.proofmode.octet.OctetSupport.isConfigured) {
                 findPreference<Preference>(ProofMode.PREF_OPTION_NOTARY_OCTET)?.isVisible = false
             }
 
