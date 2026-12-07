@@ -1,0 +1,50 @@
+Brèves informations sur la façon de vérifier le fichier multimédia, la preuve et les signatures contenus dans un fichier ZIP ProofMode.
+Veuillez consulter https://proofmode.org/verify ou envoyer un e-mail à support@guardianproject.info pour plus d'informations.
+
+Une vérification en ligne est disponible sur https://check.proofmode.org.
+
+Sinon, vous pouvez suivre les étapes manuelles suivantes à l'aide d'outils libres :
+
+1) Importer la clé publique partagée depuis ProofMode :
+
+gpg --import pubkey.asc
+
+gpg: key xxx: public key "noone@proofmode.witness.org" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+
+2) Vérifier l'empreinte (hash) du fichier multimédia par rapport à celle figurant dans les métadonnées de preuve :
+
+sha256sum PXL_20220204_035043227.jpg
+
+THEHASHVALUEFORYOURPHOTO  PXL_20220204_035043227.jpg
+
+3) Vérifier la signature à l'aide de la photo réelle pour tester la validité (GOOD signature) :
+
+gpg --dearmor pubkey.asc
+gpg --no-default-keyring --keyring ./pubkey.asc.gpg --homedir ./ --verify THEHASHVALUEFORYOURPHOTO.asc PXL_20220204_035043227.jpg
+
+gpg: Signature made Thu 03 Feb 2022 10:51:16 PM EST
+gpg:                using RSA key 560CC828C726365F
+gpg: Good signature from "noone@proofmode.witness.org" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 094F 9BAE 1895 8C23 8F55  F793 560C C828 C726 365F
+
+4) Vérifier la signature des données ProofMode à l'aide de la photo réelle pour tester la validité (GOOD signature) :
+
+gpg --verify THEHASHVALUEFORYOURPHOTO.proof.csv.asc THEHASHVALUEFORYOURPHOTO.proof.csv
+gpg: Signature made Thu 03 Feb 2022 10:51:18 PM EST
+gpg:                using RSA key 560CC828C726365F
+gpg: Good signature from "noone@proofmode.witness.org" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 094F 9BAE 1895 8C23 8F55  F793 560C C828 C726 365F
+
+5) Si un fichier .OTS est présent, vous pouvez vous rendre sur https://opentimestamps.org/ et téléverser le fichier OTS pour vérifier l'horodatage (notarisation).
+(Cela peut prendre un certain temps avant que l'horodatage de notarisation ne soit entièrement inscrit sur la blockchain Bitcoin)
+
+6) Si un fichier .GTS est présent, il s'agit d'une signature JSON Web Token provenant de Google SafetyNet. Vous pouvez décoder sa valeur ici : https://jwt.io/
+
+7) Si des métadonnées C2PA ont été capturées, vous pouvez utiliser l'outil en ligne de commande c2patool pour vérifier si le statut est VALID ou TRUSTED.
+Pour en savoir plus : https://opensource.contentauthenticity.org/docs/c2patool/
