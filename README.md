@@ -40,6 +40,7 @@ ProofMode 3.x is now fully [C2PA](https://c2pa.org) conformant, supporting the 2
 # Contributions
 
 * Some icons were used under the APL 2.0 license from the Google Material Design Icon library: https://material.io/icons/
+* Manual mode icon: <a href="https://www.flaticon.com/free-icons/mode" title="mode icons">Mode icons created by Saepul Nahwan - Flaticon</a>
 * The App Intro library is used under the APL 2.0 license: https://github.com/paolorotolo/AppIntro
 * Spongy Castle uses the same adaptation of the MIT X11 License as Bouncy Castle.: https://rtyley.github.io/spongycastle/
 

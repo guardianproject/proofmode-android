@@ -438,13 +438,10 @@ fun PhotoCamera(modifier: Modifier = Modifier, cameraViewModel: CameraViewModel 
                             }
 
                             IconButton(onClick = { cameraViewModel.setProMode(!proMode) }) {
-                                Text(
-                                    stringResource(R.string.pro_mode),
-                                    color = if (proMode) AccentGreen else Color.White,
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                    modifier = Modifier.semantics {
-                                        contentDescription = proModeDescription
-                                    }
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_manual_mode),
+                                    tint = if (proMode) AccentGreen else Color.White,
+                                    contentDescription = proModeDescription
                                 )
                             }
 

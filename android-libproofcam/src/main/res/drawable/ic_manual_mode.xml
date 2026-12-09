@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Manual" camera mode toggle. Traced from the "Mode" icon by Saepul Nahwan (Flaticon):
+     https://www.flaticon.com/free-icons/mode -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="30"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M48,144V96A48,48 0,0 1,96,48H144M368,48H416A48,48 0,0 1,464,96V144M464,368V416A48,48 0,0 1,416,464H368M144,464H96A48,48 0,0 1,48,416V368M176,336V176L256,272L336,176V336" />
+</vector>

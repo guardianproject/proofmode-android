@@ -39,8 +39,8 @@
     <string name="cancel">Cancel</string>
     <string name="photo_format">Format</string>
     <string name="photo_format_raw_description">RAW (DNG): full sensor, uncompressed. Larger files.</string>
-    <string name="pro_mode">PRO</string>
-    <string name="pro_mode_description">Toggle pro manual controls</string>
+    <string name="pro_mode">Manual</string>
+    <string name="pro_mode_description">Toggle manual camera controls</string>
     <string name="pro_auto">AUTO</string>
     <string name="pro_reset_description">Reset all pro settings to auto</string>
     <string name="pro_close_slider_description">Close slider</string>
