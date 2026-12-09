@@ -1,0 +1,280 @@
+<en-GB>
+• New offline mode: on-device timestamping lets you sign proof without a network
+• Trusted timestamps now via ProofSign
+• Import photos and videos with C2PA verification; AI-generated or edited media is rejected
+• Manual camera controls now work in video mode
+• Optional OctetProof notary support
+• More networks for Location Protocol attestations
+• Fixed install issues on some devices
+• Translation updates and bug fixes
+</en-GB>
+<ar>
+• وضع جديد دون اتصال: ختم زمني على الجهاز لتوقيع الإثبات دون شبكة
+• أختام زمنية موثوقة الآن عبر ProofSign
+• استيراد الصور والفيديو مع التحقق عبر C2PA؛ ويُرفض المحتوى المُولَّد بالذكاء الاصطناعي أو المعدَّل
+• عناصر تحكم يدوية بالكاميرا في وضع الفيديو
+• دعم اختياري لخدمة التوثيق OctetProof
+• شبكات إضافية لشهادات Location Protocol
+• إصلاح مشاكل التثبيت على بعض الأجهزة
+• تحديثات الترجمة وإصلاح الأخطاء
+</ar>
+<cs-CZ>
+• Nový offline režim: časová razítka přímo v zařízení umožňují podepsat důkaz bez sítě
+• Důvěryhodná časová razítka nyní přes ProofSign
+• Import fotek a videí s ověřením C2PA; média vytvořená AI nebo upravená jsou odmítnuta
+• Ruční ovládání fotoaparátu nyní i pro video
+• Volitelná podpora notáře OctetProof
+• Více sítí pro atestace Location Protocol
+• Opraveny problémy s instalací na některých zařízeních
+• Aktualizace překladů a opravy chyb
+</cs-CZ>
+<da-DK>
+• Ny offlinetilstand: tidsstempling på enheden lader dig signere bevis uden netværk
+• Pålidelige tidsstempler nu via ProofSign
+• Importér fotos og videoer med C2PA-verifikation; AI-genererede eller redigerede medier afvises
+• Manuelle kamerakontroller virker nu i videotilstand
+• Valgfri understøttelse af OctetProof-notar
+• Flere netværk til Location Protocol-attesteringer
+• Rettede installationsproblemer på visse enheder
+• Opdaterede oversættelser og fejlrettelser
+</da-DK>
+<de-DE>
+• Neuer Offline-Modus: Zeitstempel direkt auf dem Gerät – Nachweise ohne Netz signieren
+• Vertrauenswürdige Zeitstempel jetzt über ProofSign
+• Fotos und Videos mit C2PA-Prüfung importieren; KI-generierte oder bearbeitete Medien werden abgelehnt
+• Manuelle Kamerasteuerung jetzt auch im Videomodus
+• Optionale Unterstützung für OctetProof-Notar
+• Mehr Netzwerke für Location-Protocol-Attestierungen
+• Installationsprobleme auf einigen Geräten behoben
+• Übersetzungen aktualisiert, Fehler behoben
+</de-DE>
+<es-419>
+• Nuevo modo sin conexión: sellos de tiempo en el dispositivo para firmar pruebas sin red
+• Sellos de tiempo confiables ahora con ProofSign
+• Importa fotos y videos con verificación C2PA; se rechaza contenido generado por IA o editado
+• Controles manuales de cámara ahora en modo video
+• Soporte opcional para el notario OctetProof
+• Más redes para certificaciones de Location Protocol
+• Corregidos problemas de instalación en algunos dispositivos
+• Traducciones actualizadas y corrección de errores
+</es-419>
+<es-ES>
+• Nuevo modo sin conexión: sellos de tiempo en el dispositivo para firmar pruebas sin red
+• Sellos de tiempo fiables ahora con ProofSign
+• Importa fotos y vídeos con verificación C2PA; se rechaza el contenido generado por IA o editado
+• Controles manuales de cámara ahora en modo vídeo
+• Soporte opcional para el notario OctetProof
+• Más redes para certificaciones de Location Protocol
+• Corregidos problemas de instalación en algunos dispositivos
+• Traducciones actualizadas y corrección de errores
+</es-ES>
+<fi-FI>
+• Uusi offline-tila: laitteella tehtävät aikaleimat – allekirjoita todisteet ilman verkkoa
+• Luotettavat aikaleimat nyt ProofSignin kautta
+• Tuo kuvia ja videoita C2PA-tarkistuksella; tekoälyllä luotu tai muokattu media hylätään
+• Manuaaliset kamerasäätimet nyt myös videotilassa
+• Valinnainen OctetProof-notaarituki
+• Lisää verkkoja Location Protocol -todistuksille
+• Korjattu asennusongelmia joillakin laitteilla
+• Käännöspäivityksiä ja virhekorjauksia
+</fi-FI>
+<fr-FR>
+• Nouveau mode hors ligne : horodatage local pour signer vos preuves sans réseau
+• Horodatages fiables désormais via ProofSign
+• Importez photos et vidéos avec vérification C2PA ; les médias générés par IA ou modifiés sont refusés
+• Commandes manuelles de caméra en mode vidéo
+• Prise en charge facultative du notaire OctetProof
+• Plus de réseaux pour les attestations Location Protocol
+• Correction de problèmes d'installation sur certains appareils
+• Traductions mises à jour et corrections
+</fr-FR>
+<hi-IN>
+• नया ऑफ़लाइन मोड: डिवाइस पर टाइमस्टैम्प से बिना नेटवर्क के प्रमाण साइन करें
+• अब ProofSign के ज़रिए भरोसेमंद टाइमस्टैम्प
+• C2PA सत्यापन के साथ फ़ोटो और वीडियो इम्पोर्ट करें; AI-जनित या संपादित मीडिया अस्वीकार
+• वीडियो मोड में अब मैन्युअल कैमरा नियंत्रण
+• OctetProof नोटरी के लिए वैकल्पिक सहायता
+• Location Protocol सत्यापनों के लिए और नेटवर्क
+• कुछ डिवाइस पर इंस्टॉल समस्याएँ ठीक की गईं
+• अनुवाद अपडेट और बग सुधार
+</hi-IN>
+<hu-HU>
+• Új offline mód: eszközön történő időbélyegzés – bizonyíték aláírása hálózat nélkül
+• Megbízható időbélyegek mostantól a ProofSign révén
+• Fotók és videók importálása C2PA-ellenőrzéssel; a MI által generált vagy szerkesztett médiát elutasítja
+• Kézi kameravezérlés videó módban is
+• Opcionális OctetProof közjegyző-támogatás
+• Több hálózat a Location Protocol igazolásokhoz
+• Javított telepítési hibák egyes eszközökön
+• Fordításfrissítések és hibajavítások
+</hu-HU>
+<id>
+• Mode offline baru: stempel waktu di perangkat untuk menandatangani bukti tanpa jaringan
+• Stempel waktu tepercaya kini melalui ProofSign
+• Impor foto dan video dengan verifikasi C2PA; media buatan AI atau yang diedit ditolak
+• Kontrol kamera manual kini tersedia di mode video
+• Dukungan opsional untuk notaris OctetProof
+• Lebih banyak jaringan untuk atestasi Location Protocol
+• Perbaikan masalah instalasi di beberapa perangkat
+• Pembaruan terjemahan dan perbaikan bug
+</id>
+<it-IT>
+• Nuova modalità offline: marcatura temporale sul dispositivo per firmare le prove senza rete
+• Marche temporali affidabili ora tramite ProofSign
+• Importa foto e video con verifica C2PA; i contenuti generati dall'IA o modificati vengono rifiutati
+• Controlli manuali della fotocamera ora in modalità video
+• Supporto opzionale per il notaio OctetProof
+• Più reti per le attestazioni Location Protocol
+• Risolti problemi di installazione su alcuni dispositivi
+• Traduzioni aggiornate e correzioni
+</it-IT>
+<iw-IL>
+• מצב לא מקוון חדש: חותמות זמן במכשיר לחתימה על הוכחות ללא רשת
+• חותמות זמן מהימנות כעת דרך ProofSign
+• ייבוא תמונות וסרטונים עם אימות C2PA; מדיה שנוצרה ב-AI או נערכה נדחית
+• פקדי מצלמה ידניים כעת גם במצב וידאו
+• תמיכה אופציונלית בנוטריון OctetProof
+• רשתות נוספות לאישורי Location Protocol
+• תוקנו בעיות התקנה בחלק מהמכשירים
+• עדכוני תרגום ותיקוני באגים
+</iw-IL>
+<ja-JP>
+• 新しいオフラインモード：端末上のタイムスタンプで、ネットワークなしで証明に署名
+• ProofSign による信頼できるタイムスタンプ
+• C2PA 検証付きで写真・動画をインポート。AI生成または編集されたメディアは拒否
+• ビデオモードで手動カメラ操作に対応
+• OctetProof 公証のオプション対応
+• Location Protocol 証明の対応ネットワークを追加
+• 一部端末でのインストール問題を修正
+• 翻訳の更新とバグ修正
+</ja-JP>
+<ko-KR>
+• 새로운 오프라인 모드: 기기 내 타임스탬프로 네트워크 없이 증명 서명
+• 이제 ProofSign을 통한 신뢰할 수 있는 타임스탬프
+• C2PA 검증으로 사진·동영상 가져오기, AI 생성 또는 편집된 미디어는 거부
+• 동영상 모드에서 수동 카메라 제어 지원
+• OctetProof 공증 선택적 지원
+• Location Protocol 증명용 네트워크 추가
+• 일부 기기의 설치 문제 수정
+• 번역 업데이트 및 버그 수정
+</ko-KR>
+<nl-NL>
+• Nieuwe offlinemodus: tijdstempels op het apparaat om bewijs zonder netwerk te ondertekenen
+• Betrouwbare tijdstempels nu via ProofSign
+• Importeer foto's en video's met C2PA-verificatie; door AI gegenereerde of bewerkte media worden geweigerd
+• Handmatige camerabediening nu ook in videomodus
+• Optionele ondersteuning voor OctetProof-notaris
+• Meer netwerken voor Location Protocol-attestaties
+• Installatieproblemen op sommige apparaten opgelost
+• Bijgewerkte vertalingen en bugfixes
+</nl-NL>
+<no-NO>
+• Ny frakoblet modus: tidsstempling på enheten lar deg signere bevis uten nettverk
+• Pålitelige tidsstempler nå via ProofSign
+• Importer bilder og videoer med C2PA-verifisering; KI-generert eller redigert media avvises
+• Manuelle kamerakontroller fungerer nå i videomodus
+• Valgfri støtte for OctetProof-notar
+• Flere nettverk for Location Protocol-attesteringer
+• Rettet installasjonsproblemer på enkelte enheter
+• Oppdaterte oversettelser og feilrettinger
+</no-NO>
+<pt-BR>
+• Novo modo offline: carimbo de tempo no aparelho para assinar provas sem rede
+• Carimbos de tempo confiáveis agora via ProofSign
+• Importe fotos e vídeos com verificação C2PA; mídias geradas por IA ou editadas são rejeitadas
+• Controles manuais da câmera agora no modo vídeo
+• Suporte opcional ao notário OctetProof
+• Mais redes para atestações do Location Protocol
+• Corrigidos problemas de instalação em alguns aparelhos
+• Traduções atualizadas e correções de bugs
+</pt-BR>
+<ro>
+• Mod offline nou: marcaje temporale pe dispozitiv pentru semnarea dovezilor fără rețea
+• Marcaje temporale de încredere acum prin ProofSign
+• Importă fotografii și videoclipuri cu verificare C2PA; conținutul generat de AI sau editat este respins
+• Controale manuale ale camerei acum în modul video
+• Suport opțional pentru notarul OctetProof
+• Mai multe rețele pentru atestările Location Protocol
+• Probleme de instalare remediate pe unele dispozitive
+• Traduceri actualizate și remedieri de erori
+</ro>
+<ru-RU>
+• Новый офлайн-режим: метки времени на устройстве для подписи доказательств без сети
+• Доверенные метки времени теперь через ProofSign
+• Импорт фото и видео с проверкой C2PA; созданные ИИ или изменённые медиа отклоняются
+• Ручное управление камерой теперь и в режиме видео
+• Дополнительная поддержка нотариуса OctetProof
+• Больше сетей для аттестаций Location Protocol
+• Исправлены проблемы установки на некоторых устройствах
+• Обновлены переводы, исправлены ошибки
+</ru-RU>
+<sk>
+• Nový offline režim: časové pečiatky priamo v zariadení umožňujú podpísať dôkaz bez siete
+• Dôveryhodné časové pečiatky teraz cez ProofSign
+• Import fotiek a videí s overením C2PA; médiá vytvorené AI alebo upravené sú odmietnuté
+• Ručné ovládanie fotoaparátu teraz aj pre video
+• Voliteľná podpora notára OctetProof
+• Viac sietí pre atestácie Location Protocol
+• Opravené problémy s inštaláciou na niektorých zariadeniach
+• Aktualizácie prekladov a opravy chýb
+</sk>
+<sv-SE>
+• Nytt offlineläge: tidsstämpling på enheten låter dig signera bevis utan nätverk
+• Pålitliga tidsstämplar nu via ProofSign
+• Importera foton och videor med C2PA-verifiering; AI-genererad eller redigerad media avvisas
+• Manuella kamerakontroller fungerar nu i videoläge
+• Valfritt stöd för OctetProof-notarie
+• Fler nätverk för Location Protocol-attesteringar
+• Åtgärdade installationsproblem på vissa enheter
+• Uppdaterade översättningar och buggfixar
+</sv-SE>
+<th>
+• โหมดออฟไลน์ใหม่: ประทับเวลาบนอุปกรณ์ เพื่อลงนามหลักฐานโดยไม่ต้องใช้เครือข่าย
+• การประทับเวลาที่เชื่อถือได้ผ่าน ProofSign
+• นำเข้ารูปและวิดีโอพร้อมการตรวจสอบ C2PA สื่อที่สร้างโดย AI หรือถูกแก้ไขจะถูกปฏิเสธ
+• ควบคุมกล้องแบบแมนนวลได้ในโหมดวิดีโอ
+• รองรับผู้รับรอง OctetProof (ไม่บังคับ)
+• เพิ่มเครือข่ายสำหรับการรับรอง Location Protocol
+• แก้ปัญหาการติดตั้งบนบางอุปกรณ์
+• อัปเดตคำแปลและแก้ไขข้อบกพร่อง
+</th>
+<tr-TR>
+• Yeni çevrimdışı mod: cihaz üzerinde zaman damgası ile ağ olmadan kanıt imzalayın
+• Güvenilir zaman damgaları artık ProofSign üzerinden
+• Fotoğraf ve videoları C2PA doğrulamasıyla içe aktarın; yapay zekâ ile üretilmiş veya düzenlenmiş medya reddedilir
+• Manuel kamera kontrolleri artık video modunda
+• İsteğe bağlı OctetProof noter desteği
+• Location Protocol onayları için daha fazla ağ
+• Bazı cihazlardaki kurulum sorunları giderildi
+• Çeviri güncellemeleri ve hata düzeltmeleri
+</tr-TR>
+<uk>
+• Новий офлайн-режим: мітки часу на пристрої для підпису доказів без мережі
+• Довірені мітки часу тепер через ProofSign
+• Імпорт фото й відео з перевіркою C2PA; згенеровані ШІ або змінені медіа відхиляються
+• Ручне керування камерою тепер і в режимі відео
+• Додаткова підтримка нотаріуса OctetProof
+• Більше мереж для атестацій Location Protocol
+• Виправлено проблеми встановлення на деяких пристроях
+• Оновлено переклади, виправлено помилки
+</uk>
+<vi>
+• Chế độ ngoại tuyến mới: đóng dấu thời gian trên thiết bị để ký bằng chứng không cần mạng
+• Dấu thời gian đáng tin cậy qua ProofSign
+• Nhập ảnh và video có xác minh C2PA; nội dung do AI tạo hoặc đã chỉnh sửa sẽ bị từ chối
+• Điều khiển camera thủ công nay có ở chế độ video
+• Hỗ trợ tùy chọn công chứng OctetProof
+• Thêm mạng cho chứng thực Location Protocol
+• Sửa lỗi cài đặt trên một số thiết bị
+• Cập nhật bản dịch và sửa lỗi
+</vi>
+<zh-CN>
+• 全新离线模式：设备端时间戳，无需网络即可签署证明
+• 现通过 ProofSign 获取可信时间戳
+• 导入照片和视频并进行 C2PA 验证；拒绝 AI 生成或经过修改的媒体
+• 视频模式现支持手动相机控制
+• 可选支持 OctetProof 公证
+• Location Protocol 证明支持更多网络
+• 修复部分设备上的安装问题
+• 翻译更新与错误修复
+</zh-CN>

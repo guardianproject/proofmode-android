@@ -1,0 +1,8 @@
+• Nuevo modo sin conexión: sellos de tiempo en el dispositivo para firmar pruebas sin red
+• Sellos de tiempo fiables ahora con ProofSign
+• Importa fotos y vídeos con verificación C2PA; se rechaza el contenido generado por IA o editado
+• Controles manuales de cámara ahora en modo vídeo
+• Soporte opcional para el notario OctetProof
+• Más redes para certificaciones de Location Protocol
+• Corregidos problemas de instalación en algunos dispositivos
+• Traducciones actualizadas y corrección de errores

@@ -1,0 +1,8 @@
+• New offline mode: on-device timestamping lets you sign proof without a network
+• Trusted timestamps now via ProofSign
+• Import photos and videos with C2PA verification; AI-generated or edited media is rejected
+• Manual camera controls now work in video mode
+• Optional OctetProof notary support
+• More networks for Location Protocol attestations
+• Fixed install issues on some devices
+• Translation updates and bug fixes
