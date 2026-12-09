@@ -339,7 +339,11 @@ class ShareProofActivity : AppCompatActivity() {
                 }
             }
             
-            if (!result) {
+            if (result) {
+                // Zip is built and the share sheet launched; drop the "Building proof bundle"
+                // progress so the user returns to the share options, not a stale spinner.
+                displaySharePrompt()
+            } else {
                 Timber.d("unable to shareProofInternal")
                 showProofError()
             }
