@@ -438,7 +438,7 @@ object Activities: ViewModel()
             is ActivityType.MediaShared -> activity.type.items
             else -> emptyList()
         }
-        Log.d("ProofableItems", "$items")
+        // Log.d("ProofableItems", "$items")
         return items.distinctBy { it.uri }.toMutableStateList()
 
     }
