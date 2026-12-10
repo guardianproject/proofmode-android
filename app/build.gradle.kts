@@ -71,8 +71,8 @@ android {
         applicationId = "org.witness.proofmode"
         minSdk = 30
         targetSdk = 36
-        versionCode = 35130100
-        versionName = "3.5.1-RC-1"
+        versionCode = 35130200
+        versionName = "3.5.1-RC-2"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
