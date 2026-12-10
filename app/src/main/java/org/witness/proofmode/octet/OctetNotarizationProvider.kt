@@ -3,6 +3,7 @@ package org.witness.proofmode.octet
 import android.content.Context
 import androidx.preference.PreferenceManager
 import com.octetproof.sdk.api.LatLon
+import com.octetproof.sdk.api.OctetAreaLevel
 import com.octetproof.sdk.api.OctetRegion
 import com.octetproof.sdk.api.OctetSdk
 import com.octetproof.sdk.api.OctetVerdict
@@ -58,28 +59,66 @@ class OctetNotarizationProvider(
             return
         }
 
-        runBlocking {
-            val verdict = sdk!!.loc.isWithin(
-                region = region,
-                atTime = Instant.now()
-            )
+        if (sdk == null) {
+            Timber.w("Octet SDK not started; skipping %s", hash)
+            listener?.notarizationFailed(-5, "sdk not started")
+            return
+        }
 
-            when (verdict.result) {
-                OctetVerdict.Result.YES -> {
-                    Timber.d("YES, proof attached: ${verdict.proof != null}")
-                    listener?.notarizationSuccessful(hash, verdict.proof?.proofBytes)
-                }
-
-                OctetVerdict.Result.NO -> {
-                    Timber.d("NO, provable negative")
-                    listener?.notarizationFailed(-1, "negative")
-                }
-
-                OctetVerdict.Result.INDETERMINATE -> {
-                    Timber.d("INDETERMINATE, reason: ${verdict.reason}")
-                    listener?.notarizationFailed(-2, "indeterminate")
-                }
+        // Catch everything here: MediaWatcher's provider loop only catches FileNotFoundException,
+        // so an SDK throw would otherwise skip every provider registered after this one.
+        val verdict = try {
+            runBlocking {
+                val disc = sdk.loc.isWithin(region = region, atTime = Instant.now(), forceFresh = true)
+                if (disc.result == OctetVerdict.Result.INDETERMINATE &&
+                    disc.reason == OctetVerdict.ReasonCode.INSUFFICIENT_PRECISION
+                ) {
+                    // The SDK can't prove a disc this small right now (on a Pixel 9 it reports
+                    // achievableLevel SUBDIVISION). Fall back to a proof of the device's own
+                    // state (or country, when the fix is too fuzzy for a state), bound to this
+                    // media by using its hash as the session nonce.
+                    Timber.d("Octet disc check: INSUFFICIENT_PRECISION (achievable ${disc.achievableLevel}); proving area instead")
+                    sdk.loc.proveArea(
+                        level = OctetAreaLevel.SUBDIVISION,
+                        sessionNonce = hashToNonce(hash.orEmpty()),
+                        decisionRef = hash.orEmpty()
+                    )
+                } else disc
             }
+        } catch (e: Exception) {
+            Timber.e(e, "Octet check failed for %s", hash)
+            listener?.notarizationFailed(-6, "error: ${e.message}")
+            return
+        }
+
+        when (verdict.result) {
+            OctetVerdict.Result.YES -> {
+                val bytes = verdict.proof?.proofBytes
+                Timber.d("YES, proof attached: ${bytes != null}")
+                if (bytes != null) listener?.notarizationSuccessful(hash, bytes)
+                else listener?.notarizationFailed(-7, "yes without proof")
+            }
+
+            OctetVerdict.Result.NO -> {
+                Timber.d("NO, provable negative")
+                listener?.notarizationFailed(-1, "negative")
+            }
+
+            OctetVerdict.Result.INDETERMINATE -> {
+                Timber.w("INDETERMINATE, reason: ${verdict.reason}, achievableLevel: ${verdict.achievableLevel}")
+                listener?.notarizationFailed(-2, "indeterminate: ${verdict.reason}")
+            }
+        }
+    }
+
+    /** The media hash's bytes (SHA-256 hex → 32 bytes); falls back to its UTF-8 bytes. */
+    private fun hashToNonce(hash: String): ByteArray {
+        val isHex = hash.isNotEmpty() && hash.length % 2 == 0 &&
+            hash.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+        return if (isHex) {
+            ByteArray(hash.length / 2) { i -> hash.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        } else {
+            hash.toByteArray(Charsets.UTF_8)
         }
     }
 

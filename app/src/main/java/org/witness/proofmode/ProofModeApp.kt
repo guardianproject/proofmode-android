@@ -42,7 +42,6 @@ import org.witness.proofmode.notaries.OpenTimestampsNotarizationProvider
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.octetproof.sdk.api.Octet
-import com.octetproof.sdk.api.OctetConfig
 import com.octetproof.sdk.api.OctetSdk
 import org.witness.proofmode.notarization.NotarizationProvider
 import org.witness.proofmode.lp.AutoCaptureLocationAttestationOrchestrator
@@ -675,8 +674,12 @@ class ProofModeApp : Application(), Configuration.Provider {
         try {
             if (org.witness.proofmode.octet.OctetSupport.isConfigured) {
 
-                //no license key required, all handled through app attestation
-                val config = OctetConfig(licenseKey = "")
+                // Release: no license key, licence comes from app attestation.
+                // Debug: needs OCTET_SANDBOX_BYPASS_TOKEN in secrets.properties (see OctetSupport).
+                val config = org.witness.proofmode.octet.OctetSupport.buildConfig()
+                if (org.witness.proofmode.octet.OctetSupport.isDebugWithoutBypassToken) {
+                    Timber.w("Octet: debug build without OCTET_SANDBOX_BYPASS_TOKEN; expect TAMPERING verdicts")
+                }
 
                 // Octet.start is a suspend fun; run it on the app-wide scope (the Application
                 // equivalent of lifecycleScope). Catch here: an uncaught throw in a launch on this
