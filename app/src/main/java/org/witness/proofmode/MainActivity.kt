@@ -65,6 +65,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.widget.Toast
 import org.witness.proofmode.importing.ImportMediaValidator
 import org.witness.proofmode.util.MediaImport
+import org.witness.proofmode.util.PickMediaWithLocation
 import com.octetproof.sdk.api.Octet
 import com.octetproof.sdk.api.OctetConfig
 import com.octetproof.sdk.api.OctetSdk
@@ -301,7 +302,7 @@ class MainActivity : AppCompatActivity(),
     // selects, so the app needs no READ_MEDIA_* / storage permissions to
     // import existing media for proofing.
     private val pickMediaLauncher = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia()
+        PickMediaWithLocation()
     ) { uris ->
         if (uris.isNotEmpty()) {
             // Straight into the feed: no share screen, no "generate" tap.

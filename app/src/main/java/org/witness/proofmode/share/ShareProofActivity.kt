@@ -224,8 +224,37 @@ class ShareProofActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    @Throws(FileNotFoundException::class)
+    // Carries on whatever the answer: refusing only means importing without the location.
+    private val mediaLocationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        // Files now read differently (with their location), so earlier hashes are wrong.
+        if (granted) hashCache.clear()
+        generateSharedProof()
+    }
+
+    /**
+     * Whether Android would strip the location from a shared file: it does for anything read
+     * from MediaStore, which is what gallery apps share, without ACCESS_MEDIA_LOCATION.
+     */
+    private fun needsMediaLocationPermission(): Boolean {
+        if (hasPermissions(this, arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION))) return false
+        val uris = if (Intent.ACTION_SEND_MULTIPLE == intent.action)
+            intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+        else
+            listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.data)
+        return uris.any { cleanUri(it).authority == MediaStore.AUTHORITY }
+    }
+
+    /** "Generate" button, see activity_share.xml. */
     fun generateProof(button: View?) {
+        if (needsMediaLocationPermission())
+            mediaLocationPermissionLauncher.launch(Manifest.permission.ACCESS_MEDIA_LOCATION)
+        else
+            generateSharedProof()
+    }
+
+    private fun generateSharedProof() {
         binding.viewProofProgress.visibility = View.VISIBLE
         binding.viewNoProof.visibility = View.GONE
 

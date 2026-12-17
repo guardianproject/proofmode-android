@@ -43,7 +43,9 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" /> <!-- SDK 33 and up -->
+    <!-- Keeps the location in photos shared to ProofMode from a gallery; requested by
+         ShareProofActivity. The photo picker ignores it (see PickMediaWithLocation). -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
 
     <uses-permission
         android:name="android.permission.CAMERA"

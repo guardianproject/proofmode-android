@@ -174,6 +174,8 @@ object ImportMediaValidator {
         } catch (e: Exception) {
             return listOf(Reason.MISSING_CAMERA_EXIF)
         }
+        // Presence only, never the coordinates.
+        Timber.d("Imported photo has embedded location: %b", exif.latLong != null)
         return photoExifReasons { tag -> exif.getAttribute(tag) }
     }
 
