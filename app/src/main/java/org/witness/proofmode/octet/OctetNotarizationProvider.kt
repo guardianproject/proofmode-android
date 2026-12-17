@@ -1,11 +1,9 @@
 package org.witness.proofmode.octet
 
 import android.content.Context
-import androidx.preference.PreferenceManager
 import com.octetproof.sdk.api.LatLon
 import com.octetproof.sdk.api.OctetAreaLevel
 import com.octetproof.sdk.api.OctetRegion
-import com.octetproof.sdk.api.OctetSdk
 import com.octetproof.sdk.api.OctetVerdict
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -20,7 +18,7 @@ import java.time.Instant
 
 class OctetNotarizationProvider(
     context: Context,
-    private val sdk: OctetSdk?
+    private val session: OctetSession
 ) : NotarizationProvider {
 
     private val appContext = context.applicationContext
@@ -37,7 +35,7 @@ class OctetNotarizationProvider(
         } catch (ignored: Exception) {
         }
 
-        if (!isEnabled()) {
+        if (!OctetSession.isProviderEnabled(appContext)) {
             Timber.d("Octet notarization disabled by user setting; skipping %s", hash)
             return
         }
@@ -59,16 +57,12 @@ class OctetNotarizationProvider(
             return
         }
 
-        if (sdk == null) {
-            Timber.w("Octet SDK not started; skipping %s", hash)
-            listener?.notarizationFailed(-5, "sdk not started")
-            return
-        }
-
         // Catch everything here: MediaWatcher's provider loop only catches FileNotFoundException,
         // so an SDK throw would otherwise skip every provider registered after this one.
         val verdict = try {
-            runBlocking {
+            // Holds the SDK open for the check, starting it if the camera isn't already doing so.
+            runBlocking { session.use { sdk ->
+                if (sdk == null) return@use null
                 val disc = sdk.loc.isWithin(region = region, atTime = Instant.now(), forceFresh = true)
                 if (disc.result == OctetVerdict.Result.INDETERMINATE &&
                     disc.reason == OctetVerdict.ReasonCode.INSUFFICIENT_PRECISION
@@ -84,10 +78,16 @@ class OctetNotarizationProvider(
                         decisionRef = hash.orEmpty()
                     )
                 } else disc
-            }
+            } }
         } catch (e: Exception) {
             Timber.e(e, "Octet check failed for %s", hash)
             listener?.notarizationFailed(-6, "error: ${e.message}")
+            return
+        }
+
+        if (verdict == null) {
+            Timber.w("Octet SDK not started; skipping %s", hash)
+            listener?.notarizationFailed(-5, "sdk not started")
             return
         }
 
@@ -136,13 +136,6 @@ class OctetNotarizationProvider(
             null
         }
     }
-
-    /** Whether the user has the Octet notarization provider enabled (in addition to the global toggle). */
-    private fun isEnabled(): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(appContext).getBoolean(
-            ProofMode.PREF_OPTION_NOTARY_OCTET,
-            ProofMode.PREF_OPTION_NOTARY_OCTET_DEFAULT
-        )
 
     override fun getProof(hash: String?): String? {
         TODO("Not yet implemented")

@@ -41,8 +41,6 @@ import org.witness.proofmode.notaries.NostrNotarizationProvider
 import org.witness.proofmode.notaries.OpenTimestampsNotarizationProvider
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.octetproof.sdk.api.Octet
-import com.octetproof.sdk.api.OctetSdk
 import org.witness.proofmode.notarization.NotarizationProvider
 import org.witness.proofmode.lp.AutoCaptureLocationAttestationOrchestrator
 import org.witness.proofmode.lp.AutoCaptureSkipReason
@@ -56,12 +54,12 @@ import java.util.concurrent.Executors
 import kotlin.system.exitProcess
 import info.guardianproject.durindoor.Native
 import org.witness.proofmode.octet.OctetNotarizationProvider
+import org.witness.proofmode.octet.OctetSession
 
 private var mPgpUtils: PgpUtils? = null
 private lateinit var mPrefs: SharedPreferences
 
 
-private var sdkOctet: OctetSdk? = null
 
 internal fun registerExperimentalPluginsIfEnabled(
     lpEnabled: Boolean,
@@ -545,8 +543,8 @@ class ProofModeApp : Application(), Configuration.Provider {
 
         }
 
-        ProofMode.startLocationListener(this)
-
+        // Location updates are not started here: CameraActivity and MediaWatcher turn
+        // them on only while the camera is open or an import is being processed.
 
         initContentCredentials()
     }
@@ -676,27 +674,15 @@ class ProofModeApp : Application(), Configuration.Provider {
 
                 // Release: no license key, licence comes from app attestation.
                 // Debug: needs OCTET_SANDBOX_BYPASS_TOKEN in secrets.properties (see OctetSupport).
-                val config = org.witness.proofmode.octet.OctetSupport.buildConfig()
                 if (org.witness.proofmode.octet.OctetSupport.isDebugWithoutBypassToken) {
                     Timber.w("Octet: debug build without OCTET_SANDBOX_BYPASS_TOKEN; expect TAMPERING verdicts")
                 }
 
-                // Octet.start is a suspend fun; run it on the app-wide scope (the Application
-                // equivalent of lifecycleScope). Catch here: an uncaught throw in a launch on this
-                // SupervisorJob scope would crash the process.
-                applicationScope.launch(Dispatchers.IO) {
-                    try {
-                        val sdk = Octet.start(applicationContext, config = config)
-                        sdkOctet = sdk
-                        ProofMode.addNotarizationProvider(
-                            applicationContext,
-                            OctetNotarizationProvider(applicationContext, sdk)
-                        )
-                        Timber.d("Octet notarization provider registered")
-                    } catch (e: Exception) {
-                        Timber.e(e, "Octet SDK failed to start")
-                    }
-                }
+                // The SDK itself is started by OctetSession, only when needed.
+                val session = OctetSession(this, applicationScope)
+                registerActivityLifecycleCallbacks(session)
+                ProofMode.addNotarizationProvider(this, OctetNotarizationProvider(this, session))
+                Timber.d("Octet notarization provider registered")
             }
         }
         catch (e: Exception) {

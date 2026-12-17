@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.witness.proofmode.ProofMode
 import org.witness.proofmode.ProofMode.PREF_OPTION_BLOCK_AI
 import org.witness.proofmode.c2pa.DeviceIntegritySupport
 import org.witness.proofmode.camera.fragments.CameraScreen
@@ -39,6 +40,20 @@ class CameraActivity : ComponentActivity() {
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+    }
+
+    // Location updates keep GPS powered, so they run only while the camera is in front.
+    // Returning from a permission prompt also resumes, which picks up a new grant.
+    // Deliberately not tied to PREF_OPTION_LOCATION: that only controls whether location is
+    // written into the proof, and GPS has other uses (e.g. GNSS time for the on-device TSA).
+    override fun onResume() {
+        super.onResume()
+        ProofMode.startLocationUpdates(this, this)
+    }
+
+    override fun onPause() {
+        ProofMode.stopLocationUpdates(this)
+        super.onPause()
     }
 
     /**

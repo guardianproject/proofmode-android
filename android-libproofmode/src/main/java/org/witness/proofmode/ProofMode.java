@@ -126,7 +126,8 @@ public class ProofMode {
     private static File proofFileSystem = null;
     private static CameraEventReceiver mReceiver;
     private static boolean mInit = false;
-    private static GPSTracker mLocationTracker;
+    private static final Object sLocationLock = new Object();
+    private static volatile GPSTracker mLocationTracker;
 
     static {
         Security.addProvider(sProvider);
@@ -164,24 +165,61 @@ public class ProofMode {
         }
     }
 
+    // One tracker for the whole process. Creating it does not turn on location; only
+    // startLocationUpdates() does.
+    private static GPSTracker getLocationTracker(Context context) {
+        synchronized (sLocationLock) {
+            if (mLocationTracker == null)
+                mLocationTracker = new GPSTracker(context.getApplicationContext());
+            return mLocationTracker;
+        }
+    }
+
+    /**
+     * Turn on location updates for owner, until {@link #stopLocationUpdates} is called
+     * with the same object. Updates keep GPS powered, so hold them only while a fix is
+     * needed: while the camera is on screen, or while an import is being processed.
+     */
+    public static void startLocationUpdates(Context context, Object owner) {
+        getLocationTracker(context).startUpdates(owner);
+    }
+
+    /** Updates stop once every owner has stopped. The last fix stays available. */
+    public static void stopLocationUpdates(Object owner) {
+        GPSTracker tracker = mLocationTracker;
+        if (tracker != null)
+            tracker.stopUpdates(owner);
+    }
+
+    /**
+     * Turn on location updates with no particular owner, until {@link #stopLocationListener}
+     * or {@link #stopBackgroundService}. Prefer {@link #startLocationUpdates}.
+     */
     public static void startLocationListener(Context context) {
-        mLocationTracker = new GPSTracker(context);
-        mLocationTracker.updateLocation();
+        startLocationUpdates(context, ProofMode.class);
+    }
+
+    public static void stopLocationListener() {
+        stopLocationUpdates(ProofMode.class);
+    }
+
+    /**
+     * True if updates are running but have not yet produced a fix newer than maxAgeMs,
+     * i.e. waiting a little could still get one.
+     */
+    public static boolean isAwaitingLocationFix(Context context, long maxAgeMs) {
+        GPSTracker tracker = getLocationTracker(context);
+        return tracker.isUpdating() && !tracker.hasFixWithin(maxAgeMs);
     }
 
     public static Location getLatestLocation (Context context) {
-
-        if (mLocationTracker == null)
-            return null;
-        else if (!mLocationTracker.canGetLocation())
-            return null;
-        else
-            return mLocationTracker.getLocation();
+        return getLocationTracker(context).getLocation();
     }
 
     /** Newest GNSS fix from the long-lived tracker, or null; see GPSTracker#getLatestGpsFix. */
     public static Location getLatestGpsFix () {
-        return mLocationTracker == null ? null : mLocationTracker.getLatestGpsFix();
+        GPSTracker tracker = mLocationTracker;
+        return tracker == null ? null : tracker.getLatestGpsFix();
     }
 
     public static void stopBackgroundService (Context context)
@@ -198,8 +236,7 @@ public class ProofMode {
 
         MediaWatcher.getInstance(context).stop();
 
-        if (mLocationTracker != null)
-            mLocationTracker.stopUpdateLocation();
+        stopLocationListener();
 
         mInit = false;
     }

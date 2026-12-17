@@ -12,10 +12,15 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 
 import androidx.core.app.ActivityCompat;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
 
 import timber.log.Timber;
 
@@ -48,6 +53,10 @@ public final class GPSTracker implements LocationListener {
 
     private static final int STALENESS_LIMIT = 1000 * 60 * 1;
 
+    // Whoever currently needs updates (camera screen, running imports). Guarded by this.
+    private final Set<Object> mUpdateOwners = Collections.newSetFromMap(new IdentityHashMap<>());
+    private boolean mSubscribed = false;
+
     // Declaring a Location Manager
     protected LocationManager locationManager;
 
@@ -61,7 +70,36 @@ public final class GPSTracker implements LocationListener {
 
     }
 
-    public void updateLocation () {
+    /**
+     * Subscribe to location updates on behalf of owner, until a matching
+     * {@link #stopUpdates}. The provider subscription is shared, and is dropped when
+     * the last owner stops. Idempotent per owner; calling again re-reads permissions
+     * and provider state, so a newly granted permission takes effect.
+     *
+     * Callable from any thread: callbacks are always delivered on the main looper.
+     */
+    public synchronized void startUpdates(Object owner) {
+        mUpdateOwners.add(owner);
+        subscribe();
+    }
+
+    /** End owner's interest in updates. Fixes already received stay available. */
+    public synchronized void stopUpdates(Object owner) {
+        if (mUpdateOwners.remove(owner) && mUpdateOwners.isEmpty()) {
+            Timber.d("disabling location listener updates");
+            mSubscribed = false;
+            locationManager.removeUpdates(this);
+        }
+    }
+
+    /** True while at least one location provider is delivering updates to this tracker. */
+    public synchronized boolean isUpdating() {
+        return mSubscribed;
+    }
+
+    private void subscribe() {
+        locationManager.removeUpdates(this);
+        mSubscribed = false;
 
         boolean hasFine = ActivityCompat.checkSelfPermission(mContext, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         boolean hasCoarse = ActivityCompat.checkSelfPermission(mContext, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -72,23 +110,29 @@ public final class GPSTracker implements LocationListener {
 
         Timber.d("enabling location listener updates");
 
-        isGPSEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
-        isNetworkEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-
         // GPS_PROVIDER requires ACCESS_FINE_LOCATION; subscribing without it throws SecurityException.
-        if (hasFine && isGPSEnabled) {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER,
-                    MIN_TIME_BW_UPDATES_MS, MIN_DISTANCE_CHANGE_FOR_UPDATES_M, this);
-        }
-        else if (isNetworkEnabled) {
-            locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER,
-                    MIN_TIME_BW_UPDATES_MS, MIN_DISTANCE_CHANGE_FOR_UPDATES_M, this);
-        }
+        if (hasFine)
+            subscribe(LocationManager.GPS_PROVIDER);
+
+        // Alongside GPS, not instead of it: updates only run for short periods, and a
+        // cold GPS may deliver nothing in that time (or ever, indoors).
+        subscribe(LocationManager.NETWORK_PROVIDER);
     }
 
-    public void stopUpdateLocation () {
-        locationManager.removeUpdates(this);
+    private void subscribe(String provider) {
+        if (!locationManager.isProviderEnabled(provider)) return;
+        locationManager.requestLocationUpdates(provider,
+                MIN_TIME_BW_UPDATES_MS, MIN_DISTANCE_CHANGE_FOR_UPDATES_M, this, Looper.getMainLooper());
+        mSubscribed = true;
     }
+
+    /** True if the best known fix is no older than maxAgeMs. */
+    public boolean hasFixWithin(long maxAgeMs) {
+        Location fix = getLocation();
+        return fix != null
+                && SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos() <= maxAgeMs * 1_000_000L;
+    }
+
     /**
      * Function to get the user's current location
      *
@@ -159,16 +203,6 @@ public final class GPSTracker implements LocationListener {
         if (b.hasAccuracy()) return b;
         return ageA <= ageB ? a : b;
     }**/
-
-    /**
-     * Stop using GPS listener Calling this function will stop using GPS in your
-     * app
-     * */
-    public void stopUsingGPS() throws SecurityException {
-        if (locationManager != null) {
-            locationManager.removeUpdates(GPSTracker.this);
-        }
-    }
 
     /**
      * Function to get latitude

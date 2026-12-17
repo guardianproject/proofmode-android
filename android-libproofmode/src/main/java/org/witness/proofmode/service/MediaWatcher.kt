@@ -17,12 +17,14 @@ import android.text.TextUtils
 import android.util.Log
 import com.google.android.gms.common.util.IOUtils
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.bouncycastle.openpgp.PGPException
 import org.contentauth.c2pa.C2PA
 import org.json.JSONObject
@@ -49,7 +51,6 @@ import org.witness.proofmode.plugin.ProofWriteHookRegistry
 import org.witness.proofmode.storage.StorageListener
 import org.witness.proofmode.storage.StorageProvider
 import org.witness.proofmode.util.DeviceInfo
-import org.witness.proofmode.util.GPSTracker
 import timber.log.Timber
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -375,10 +376,13 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
     }
 
     private fun ingestMediaActual (im: IngestMedia) {
-        ingestMediaActual(im.uriMediaSource!!, im.autogen, im.createdAt, im.mimeType, im.inputHash, im.captureNonce)
+        // A live capture uses the fix the camera screen already obtained. Anything else
+        // (imports, captures retried later) may run with no location updates active.
+        val needsLocation = !im.fromCamera || im.deferred
+        ingestMediaActual(im.uriMediaSource!!, im.autogen, im.createdAt, im.mimeType, im.inputHash, im.captureNonce, needsLocation)
     }
 
-    private fun ingestMediaActual (uriMediaSource: Uri, autogen: Boolean, createdAt: Date?, mimeType: String?, inputHash: String?, captureNonce: ByteArray? = null) {
+    private fun ingestMediaActual (uriMediaSource: Uri, autogen: Boolean, createdAt: Date?, mimeType: String?, inputHash: String?, captureNonce: ByteArray?, needsLocation: Boolean) {
 
        Timber.d("ingesting media: $uriMediaSource")
         val intent = Intent()
@@ -399,7 +403,11 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
         inFlight.add(queueKey)
 
         CoroutineScope(Dispatchers.IO).launch {
+          val locationOwner = Any()
           try {
+            // Started first, so GPS warms up while the file is copied and signed.
+            if (needsLocation)
+                ProofMode.startLocationUpdates(mContext!!, locationOwner)
 
             var fileMedia = File(actualUriMedia.getPath())
             var actualMimeType = mimeType
@@ -579,6 +587,10 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
                         }
                     }
 
+                    // Before the event below, which makes the feed look for the proof.
+                    if (needsLocation)
+                        awaitLocationFix(mContext!!)
+
                     try {
 
 
@@ -613,11 +625,24 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
                 }
             }
           } finally {
+            ProofMode.stopLocationUpdates(locationOwner)
             inFlight.remove(queueKey)
           }
         }
 
 
+    }
+
+    /**
+     * Give running location updates a moment to deliver a current fix for the proof.
+     * Returns at once if there is one, or if location is off or unavailable.
+     */
+    private suspend fun awaitLocationFix(context: Context) {
+        if (!LocationCapturePolicy.shouldEmbedLocation(context)) return
+        withTimeoutOrNull(LOCATION_FIX_TIMEOUT_MS) {
+            while (ProofMode.isAwaitingLocationFix(context, LOCATION_FIX_MAX_AGE_MS))
+                delay(LOCATION_FIX_POLL_MS)
+        }
     }
 
     fun processUri(
@@ -1149,7 +1174,10 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
      */
     fun resignMedia(uriMediaSource: Uri, mimeType: String?) {
         CoroutineScope(Dispatchers.IO).launch {
-            val context = mContext ?: return@launch
+          val context = mContext ?: return@launch
+          val locationOwner = Any()
+          try {
+            ProofMode.startLocationUpdates(context, locationOwner)
             val expectedPackageName = context.packageName
             val srcFile = File(uriMediaSource.path ?: return@launch)
             if (!srcFile.exists()) {
@@ -1215,6 +1243,8 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
             }
 
             if (newHash != null) {
+                awaitLocationFix(context)
+
                 // 3) Announce as an import so the Activities feed adds a new item.
                 Intent().apply {
                     action = ProofMode.EVENT_PROOF_GENERATED_IMPORT
@@ -1226,6 +1256,9 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
                 // 4) Generate the ProofMode proof sidecar for the new asset/hash.
                 processUri(context, workUri, newHash, false, null)
             }
+          } finally {
+            ProofMode.stopLocationUpdates(locationOwner)
+          }
         }
     }
 
@@ -1435,48 +1468,37 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
         hmProof[ProofModeV1Constants.SCREEN_SIZE] = DeviceInfo.getDeviceInch(context)
 
         if (showLocation) {
-            // Reuse the long-lived tracker started in ProofMode.startLocationListener
-            // so we can pick up callback-delivered fixes. The previous per-capture
-            // tracker had no listener registered, making the retry loop a no-op.
-            var loc = ProofMode.getLatestLocation(context)
-            var canGetLocation = loc != null
-            if (loc == null) {
-                val gpsTracker = GPSTracker(context)
-                canGetLocation = gpsTracker.canGetLocation()
-                if (canGetLocation) {
-                    loc = gpsTracker.getLocation()
-                }
-            }
+            // The shared tracker keeps the newest fix after updates stop, so this works
+            // for a capture still being signed once the camera has closed.
+            val loc = ProofMode.getLatestLocation(context)
 
-            if (canGetLocation) {
-                if (loc != null) {
-                    hmProof[ProofModeV1Constants.LOCATION_LATITUDE] = loc.getLatitude().toString() + ""
-                    hmProof[ProofModeV1Constants.LOCATION_LONGITUDE] = loc.getLongitude().toString() + ""
-                    hmProof.put(ProofModeV1Constants.LOCATION_PROVIDER, loc.getProvider())
-                    hmProof.put(
-                        ProofModeV1Constants.LOCATION_ACCURACY,
-                        loc.getAccuracy().toString() + ""
-                    )
-                    hmProof.put(
-                        ProofModeV1Constants.LOCATION_ALTITUDE,
-                        loc.getAltitude().toString() + ""
-                    )
-                    hmProof.put(
-                        ProofModeV1Constants.LOCATION_BEARING,
-                        loc.getBearing().toString() + ""
-                    )
-                    hmProof.put(ProofModeV1Constants.LOCATION_SPEED, loc.getSpeed().toString() + "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_TIME, loc.getTime().toString() + "")
-                } else {
-                    hmProof.put(ProofModeV1Constants.LOCATION_LATITUDE, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_LONGITUDE, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_PROVIDER, "none")
-                    hmProof.put(ProofModeV1Constants.LOCATION_ACCURACY, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_ALTITUDE, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_BEARING, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_SPEED, "")
-                    hmProof.put(ProofModeV1Constants.LOCATION_TIME, "")
-                }
+            if (loc != null) {
+                hmProof[ProofModeV1Constants.LOCATION_LATITUDE] = loc.getLatitude().toString() + ""
+                hmProof[ProofModeV1Constants.LOCATION_LONGITUDE] = loc.getLongitude().toString() + ""
+                hmProof.put(ProofModeV1Constants.LOCATION_PROVIDER, loc.getProvider())
+                hmProof.put(
+                    ProofModeV1Constants.LOCATION_ACCURACY,
+                    loc.getAccuracy().toString() + ""
+                )
+                hmProof.put(
+                    ProofModeV1Constants.LOCATION_ALTITUDE,
+                    loc.getAltitude().toString() + ""
+                )
+                hmProof.put(
+                    ProofModeV1Constants.LOCATION_BEARING,
+                    loc.getBearing().toString() + ""
+                )
+                hmProof.put(ProofModeV1Constants.LOCATION_SPEED, loc.getSpeed().toString() + "")
+                hmProof.put(ProofModeV1Constants.LOCATION_TIME, loc.getTime().toString() + "")
+            } else {
+                hmProof.put(ProofModeV1Constants.LOCATION_LATITUDE, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_LONGITUDE, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_PROVIDER, "none")
+                hmProof.put(ProofModeV1Constants.LOCATION_ACCURACY, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_ALTITUDE, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_BEARING, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_SPEED, "")
+                hmProof.put(ProofModeV1Constants.LOCATION_TIME, "")
             }
 
             if (showMobileNetwork) hmProof.put(
@@ -1526,6 +1548,10 @@ class MediaWatcher : BroadcastReceiver(), ProofModeV1Constants {
     companion object {
         const val UTF_8: String = "UTF-8"
         private const val PREFS_PENDING_CAPTURES = "pending_captures"
+
+        private const val LOCATION_FIX_TIMEOUT_MS = 10_000L
+        private const val LOCATION_FIX_MAX_AGE_MS = 60_000L
+        private const val LOCATION_FIX_POLL_MS = 250L
 
         const val PROOF_GENERATION_DELAY_TIME_MS: Int = 500 // 30 seconds
 
