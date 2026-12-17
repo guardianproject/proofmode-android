@@ -47,9 +47,10 @@ public final class GPSTracker implements LocationListener {
     double latitude; // latitude
     double longitude; // longitude
 
-    // Minimum interval and displacement for location updates.
+    // Minimum interval and displacement for location updates. No displacement: a user
+    // standing still must keep getting fixes, or their location would look out of date.
     private static final long MIN_TIME_BW_UPDATES_MS = 10_000;
-    private static final float MIN_DISTANCE_CHANGE_FOR_UPDATES_M = 1f;
+    private static final float MIN_DISTANCE_CHANGE_FOR_UPDATES_M = 0f;
 
     private static final int STALENESS_LIMIT = 1000 * 60 * 1;
 
@@ -92,9 +93,11 @@ public final class GPSTracker implements LocationListener {
         }
     }
 
-    /** True while at least one location provider is delivering updates to this tracker. */
+    /** True while subscribed and at least one location provider is switched on. */
     public synchronized boolean isUpdating() {
-        return mSubscribed;
+        return mSubscribed
+                && (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                || locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
     }
 
     private void subscribe() {
@@ -120,7 +123,9 @@ public final class GPSTracker implements LocationListener {
     }
 
     private void subscribe(String provider) {
-        if (!locationManager.isProviderEnabled(provider)) return;
+        // A provider that is merely switched off is fine: updates begin if the user turns
+        // location on later. One the device doesn't have would throw.
+        if (!locationManager.getAllProviders().contains(provider)) return;
         locationManager.requestLocationUpdates(provider,
                 MIN_TIME_BW_UPDATES_MS, MIN_DISTANCE_CHANGE_FOR_UPDATES_M, this, Looper.getMainLooper());
         mSubscribed = true;

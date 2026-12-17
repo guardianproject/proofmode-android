@@ -56,6 +56,12 @@ class LocationUpdatesTest {
         }
     }
 
+    private fun setLocationSharing(on: Boolean) {
+        PreferenceManager.getDefaultSharedPreferences(app).edit()
+            .putBoolean(ProofMode.PREF_OPTION_LOCATION, on)
+            .commit()
+    }
+
     private fun gpsListeners() =
         shadowOf(manager).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size
 
@@ -83,9 +89,7 @@ class LocationUpdatesTest {
     // GPS also serves the on-device timestamp authority, not just the proof's location.
     @Test
     fun updatesRunEvenWhenLocationSharingIsOff() {
-        PreferenceManager.getDefaultSharedPreferences(app).edit()
-            .putBoolean(ProofMode.PREF_OPTION_LOCATION, false)
-            .commit()
+        setLocationSharing(false)
         ProofMode.startLocationUpdates(app, camera)
         assertEquals(1, gpsListeners())
     }
@@ -125,6 +129,53 @@ class LocationUpdatesTest {
 
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         ProofMode.startLocationUpdates(app, camera)
+        assertEquals(1, gpsListeners())
+    }
+
+    private fun status() = LocationFixStatus.current(app, 60_000)
+
+    private fun setProviders(on: Boolean) {
+        shadowOf(manager).setProviderEnabled(LocationManager.GPS_PROVIDER, on)
+        shadowOf(manager).setProviderEnabled(LocationManager.NETWORK_PROVIDER, on)
+    }
+
+    private fun deliverFix(ageMs: Long) {
+        val tracker = ProofMode::class.java.getDeclaredField("mLocationTracker")
+            .apply { isAccessible = true }.get(null) as GPSTracker
+        tracker.onLocationChanged(Location(LocationManager.GPS_PROVIDER).apply {
+            time = System.currentTimeMillis() - ageMs
+            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos() - ageMs * 1_000_000
+        })
+    }
+
+    @Test
+    fun statusWaitsThroughMissingAndOldFixesUntilAFreshOne() {
+        SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + 3_600_000)
+        setLocationSharing(true)
+        ProofMode.startLocationUpdates(app, camera)
+        assertEquals(LocationFixStatus.WAITING, status())
+        deliverFix(ageMs = 600_000)
+        assertEquals(LocationFixStatus.WAITING, status())
+        deliverFix(ageMs = 0)
+        assertEquals(LocationFixStatus.READY, status())
+    }
+
+    @Test
+    fun statusIsOffWhenLocationSharingIsOff() {
+        setLocationSharing(false)
+        ProofMode.startLocationUpdates(app, camera)
+        assertEquals(LocationFixStatus.OFF, status())
+    }
+
+    @Test
+    fun turningDeviceLocationOnWhileUpdatingNeedsNoRestart() {
+        setLocationSharing(true)
+        setProviders(false)
+        ProofMode.startLocationUpdates(app, camera)
+        assertEquals(LocationFixStatus.UNAVAILABLE, status())
+
+        setProviders(true)
+        assertEquals(LocationFixStatus.WAITING, status())
         assertEquals(1, gpsListeners())
     }
 

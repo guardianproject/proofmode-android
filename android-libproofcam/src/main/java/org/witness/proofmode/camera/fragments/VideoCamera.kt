@@ -348,6 +348,14 @@ fun VideoCamera(modifier: Modifier = Modifier,cameraViewModel: CameraViewModel =
                         }
                     }
                 }
+                LocationPrompt(
+                    locationEnabled = locationEnabled,
+                    visible = recordingState == RecordingState.Idle || recordingState == RecordingState.Stopped,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = LocationPromptTopMargin)
+                )
+
                 // Meant for responsive design but activity has been restricted to portrait,
 
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

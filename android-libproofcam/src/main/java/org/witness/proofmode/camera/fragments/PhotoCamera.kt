@@ -391,6 +391,16 @@ fun PhotoCamera(modifier: Modifier = Modifier, cameraViewModel: CameraViewModel 
                         .background(topScrimBrush)
                     )
 
+                    LocationPrompt(
+                        locationEnabled = locationEnabled,
+                        visible = !showFlashModes && countDownState != CountDownState.Running,
+                        modifier = Modifier.constrainAs(createRef()) {
+                            top.linkTo(parent.top, margin = LocationPromptTopMargin)
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                        }
+                    )
+
                     AnimatedVisibility(visible = !showFlashModes && countDownState != CountDownState.Running,
                         modifier = Modifier
                             .fillMaxWidth()

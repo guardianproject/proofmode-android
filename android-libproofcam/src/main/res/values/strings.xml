@@ -8,6 +8,9 @@
     <string name="cb_switch">Switch between front and back cameras</string>
     <string name="cb_timer">Select a timer</string>
     <string name="camera">Photo</string>
+    <string name="location_prompt_waiting">Getting your location. Please wait a moment before you shoot.</string>
+    <string name="location_prompt_long_wait">Still no current location. You can shoot now, but your proof may have an old location or none.</string>
+    <string name="location_prompt_unavailable">Your device\'s location is turned off. Turn it on to add a current location to your proof.</string>
     <string name="toggle_location_description">Toggle location tracking</string>
     <string name="video">Video</string>
     <string name="video_fragment">video_fragment</string>

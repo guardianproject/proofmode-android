@@ -212,6 +212,11 @@ public class ProofMode {
         return tracker.isUpdating() && !tracker.hasFixWithin(maxAgeMs);
     }
 
+    /** True if the best known location is no older than maxAgeMs. */
+    public static boolean hasLocationFixWithin(Context context, long maxAgeMs) {
+        return getLocationTracker(context).hasFixWithin(maxAgeMs);
+    }
+
     public static Location getLatestLocation (Context context) {
         return getLocationTracker(context).getLocation();
     }
