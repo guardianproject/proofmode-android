@@ -52,6 +52,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -156,6 +157,8 @@ fun VideoCamera(modifier: Modifier = Modifier,cameraViewModel: CameraViewModel =
     val audioMuted by cameraViewModel.audioMuted.collectAsStateWithLifecycle()
     val audioLevel by cameraViewModel.audioLevel.collectAsStateWithLifecycle()
     val isRecording = recordingState == RecordingState.Recording || recordingState == RecordingState.Paused
+    // Paused takes capture no audio, so the manual controls may tick again.
+    val hapticsMuted = recordingState == RecordingState.Recording
 
     var autofocusRequest by remember {
         mutableStateOf(UUID.randomUUID() to Offset.Unspecified)
@@ -334,12 +337,15 @@ fun VideoCamera(modifier: Modifier = Modifier,cameraViewModel: CameraViewModel =
                             .align(Alignment.CenterStart)
                             .padding(start = 8.dp)
                     ) {
-                        ExposureSlider(
-                            exposureState = exposureState,
-                            index = exposureIndex,
-                            onIndexChange = { cameraViewModel.updateExposureCompensation(it) },
-                            onInteraction = { exposureNudge++ }
-                        )
+                        // No haptics while recording: the vibration is audible on the take.
+                        CompositionLocalProvider(LocalCameraHapticsEnabled provides !hapticsMuted) {
+                            ExposureSlider(
+                                exposureState = exposureState,
+                                index = exposureIndex,
+                                onIndexChange = { cameraViewModel.updateExposureCompensation(it) },
+                                onInteraction = { exposureNudge++ }
+                            )
+                        }
                     }
                 }
                 // Meant for responsive design but activity has been restricted to portrait,
@@ -489,16 +495,19 @@ fun VideoCamera(modifier: Modifier = Modifier,cameraViewModel: CameraViewModel =
                                 exit = fadeOut(),
                                 modifier = Modifier.layoutId("proControls")
                             ) {
-                                ProControls(
-                                    pro = cameraViewModel.pro,
-                                    exposureState = exposureState,
-                                    exposureIndex = exposureIndex,
-                                    onExposureIndexChange = { cameraViewModel.updateExposureCompensation(it) },
-                                    modifier = if (proLandscape)
-                                        Modifier.quarterTurn(clockwise = proOnStartEdge).fillMaxWidth()
-                                    else
-                                        Modifier.fillMaxWidth()
-                                )
+                                // No haptics while recording: the vibration is audible on the take.
+                                CompositionLocalProvider(LocalCameraHapticsEnabled provides !hapticsMuted) {
+                                    ProControls(
+                                        pro = cameraViewModel.pro,
+                                        exposureState = exposureState,
+                                        exposureIndex = exposureIndex,
+                                        onExposureIndexChange = { cameraViewModel.updateExposureCompensation(it) },
+                                        modifier = if (proLandscape)
+                                            Modifier.quarterTurn(clockwise = proOnStartEdge).fillMaxWidth()
+                                        else
+                                            Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
 
                             Box(modifier = Modifier
